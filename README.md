@@ -42,6 +42,8 @@ The simulator also includes a single immediate attempt, a spread-triggered attem
 | November 25, 2026 | 50% | 2,044 / 2,339 | 1,701 / 2,339 | +14.7 pp |
 | November 27, 2026 (early close) | 100% | 1,258 / 1,258 | 1,252 / 1,258 | +0.5 pp |
 | November 27, 2026 (early close) | 50% | 1,148 / 1,258 | 1,019 / 1,258 | +10.3 pp |
+| November 30, 2026 (forward test) | 100% | 2,338 / 2,338 | 2,333 / 2,338 | +0.21 pp |
+| November 30, 2026 (forward test) | 50% | 2,244 / 2,338 | 1,991 / 2,338 | +10.82 pp |
 
 `pp` means percentage points. One basis point (`bp`) equals 0.01%.
 
@@ -63,6 +65,12 @@ gap between retries and fixed splitting widened at half depth and estimated
 | November 24, 2026 | 2,338 | +14.24 pp | +12.44 to +16.16 pp |
 | November 25, 2026 | 2,339 | +13.51 pp | +11.34 to +15.64 pp |
 | November 27, 2026 (early close) | 1,258 | +9.78 pp | +7.23 to +12.62 pp |
+| November 30, 2026 (forward test) | 2,338 | +10.61 pp | +9.07 to +12.11 pp |
+
+ On the first forward-test day, the pilot pattern repeated. At half depth, immediate buying with
+ retries completed 253 more orders than fixed splitting. Fixed splitting had lower estimated all-order 
+ cost at all four tested penalties at both depths. At half depth and a 35-bp penalty per unfilled share,
+ splitting was still 0.113 bps cheaper.
 
 The completion gap widened in all three sessions under the simulator’s
 half-depth assumption. These intervals describe uncertainty within each
@@ -95,14 +103,64 @@ Each run writes `summary.json` with settings, aggregate metrics, and timings, pl
 
 One local November 27 full-depth run loaded **1.68 million quotes in 43.4 seconds** and replayed **12,580 simulated policy trials in 0.29 seconds**. Loading and parsing dominated runtime in that run.
 
+## Results
+
+### Equal-retry check
+
+In the 2012 GOOG replay, buying immediately with retries completed **1,887** of 2,338 simulated 1,000-share orders. Depth-first execution completed **1,886** with the same retry opportunities. A single immediate attempt completed **754**. The extra attempts explained nearly all of the original completion gain in this replay.
+
+### Completion and market depth
+
+These runs compare immediate buying with retries against fixed splitting for 1,000-share orders with a 10-second deadline and a 50 ms modeled delay. Each policy faced the same order windows within a session.
+
+| GOOG session | Usable displayed depth | Completed with retries | Completed with fixed split | Retries’ advantage |
+| --- | ---: | ---: | ---: | ---: |
+| June 21, 2012 | 100% | 1,887 / 2,338 | 1,486 / 2,338 | +17.2 pp |
+| November 24, 2026 | 100% | 2,337 / 2,338 | 2,329 / 2,338 | +0.3 pp |
+| November 24, 2026 | 50% | 2,192 / 2,338 | 1,851 / 2,338 | +14.6 pp |
+| November 25, 2026 | 100% | 2,333 / 2,339 | 2,306 / 2,339 | +1.2 pp |
+| November 25, 2026 | 50% | 2,044 / 2,339 | 1,701 / 2,339 | +14.7 pp |
+| November 27, 2026 (early-close pilot) | 100% | 1,258 / 1,258 | 1,252 / 1,258 | +0.5 pp |
+| November 27, 2026 (early-close pilot) | 50% | 1,148 / 1,258 | 1,019 / 1,258 | +10.3 pp |
+| November 30, 2026 (forward test) | 100% | 2,338 / 2,338 | 2,333 / 2,338 | +0.21 pp |
+| November 30, 2026 (forward test) | 50% | 2,244 / 2,338 | 1,991 / 2,338 | +10.82 pp |
+
+`pp` means percentage points. Half depth is a stress assumption that limits the simulator to half of the displayed shares.
+
+### Paired effect of reducing usable depth
+
+For each session, I matched the same order windows across both strategies and both depth settings. I estimated 95% confidence intervals by resampling five-minute blocks within each session.
+
+| GOOG session | Matched windows | Increase in retries’ completion advantage | 95% confidence interval |
+| --- | ---: | ---: | ---: |
+| November 24, 2026 | 2,338 | +14.24 pp | +12.44 to +16.16 pp |
+| November 25, 2026 | 2,339 | +13.51 pp | +11.34 to +15.64 pp |
+| November 27, 2026 (early-close pilot) | 1,258 | +9.78 pp | +7.23 to +12.62 pp |
+| November 30, 2026 (forward test) | 2,338 | +10.61 pp | +9.07 to +12.11 pp |
+
+The completion gap widened under half depth on all three pilot dates and again on the first forward-test day. All four intervals were above zero. These intervals describe uncertainty within each session. They do not quantify how the effect varies across future sessions or other stocks.
+
+### Estimated cost and order size
+
+At full depth, fixed splitting had lower estimated all-order cost for 1,000-share orders on all four 2026 dates at every tested penalty. At half depth and a **35-bp penalty per unfilled share**, splitting scored **0.132 bps cheaper** on November 24 and **0.307 bps cheaper** on November 27. Retries scored **0.081 bps cheaper** on November 25. In the 2012 full-depth replay, the estimated cost ranking flipped at roughly **31 bps** per unfilled share.
+
+On November 30 at half depth, retries completed **253 more orders**, and fixed splitting scored cheaper at all four tested penalties. Splitting’s estimated cost advantage was **0.113 bps** at the highest tested penalty of 35 bps per unfilled share.
+
+Both strategies completed every 100-share order at full depth in the 2012, November 25, and November 27 replays. Fixed splitting scored **0.126**, **0.132**, and **0.238 bps** cheaper, respectively. One basis point equals 0.01%. Changing the unfilled-share penalty changes the cost score while leaving the simulated fills fixed.
+
+### Completion speed and modeled delay
+
+On November 27 at full depth, the 95th-percentile completion time among finished 1,000-share orders was **5.025 seconds** for retries and **10 seconds** for fixed splitting. At half depth, both reached **10 seconds**. November 30 showed the same completion times at both depth settings.
+
+On November 25, increasing the modeled delay from 50 to 250 ms changed the completion advantage from **1.2 to 1.0 percentage points** at full depth. At half depth, the advantage rounded to **14.7 percentage points** at both delays. Within this session and these settings, reducing usable depth had the larger effect on the completion gap.
+
 ## Limitations and next evaluation
 
-At each simulated fill time, the replay walks displayed sell prices from cheapest upward. It deducts shares previously consumed at the same price within an order. That avoids reusing displayed liquidity and can also undercount replenishment when new shares arrive at that price. Hidden liquidity, routing, and market response to the simulated order are outside the model. Live fill accuracy remains unmeasured without matched execution records.
+At each simulated fill time, the replay walks displayed sell prices from cheapest upward. It deducts shares previously consumed at the same price within an order. This avoids double-counting displayed liquidity and can undercount replenishment when new shares arrive at that price. Hidden liquidity, routing, and the market’s response to the simulated order are outside the model. Measuring live fill accuracy requires matched execution records.
 
-The current evidence covers one primary ticker and three recent sessions, including an early close. The next evaluation will:
+The current evidence covers one ticker, three recent pilot sessions, and the first day of the November 30–December 4 forward test. The paired confidence intervals for the change in the completion gap are complete for these four sessions.
 
-1. **Estimate direct paired uncertainty.** Compare retries with fixed splitting on identical windows for completion and all-order cost. Resample matched time blocks to estimate how much reduced depth changes the completion gap.
-2. **Audit liquidity replenishment.** Check whether policy rankings are sensitive to how the replay treats shares that appear at a previously consumed price.
-3. **Run the frozen November 30–December 4 comparison.** Keep order sizes, deadline, delay, depth scenarios, and penalty settings fixed. Report each session separately.
-4. **Evaluate a completion-constrained decision rule.** Measure which policy has the lowest estimated cost at a predefined completion target. Fix the rule on development data and evaluate it on later sessions and additional tickers.
-````
+1. **Finish the forward test.** Keep the primary comparison fixed at 1,000 shares, a 10-second deadline, a 50 ms modeled delay, and 100% versus 50% usable depth. Continue scoring the same four penalties and report each session separately.
+2. **Estimate uncertainty for completion and cost.** Add direct paired intervals for the retries-versus-split completion gap at each depth and for the all-order cost difference.
+3. **Audit liquidity replenishment.** Test whether the policy rankings change under different assumptions about new shares arriving at a previously consumed price.
+4. **Evaluate a completion-constrained decision rule.** Specify a completion target and compare the estimated all-order cost of policies that meet it. Fix the rule on development data and evaluate it on later sessions and additional tickers.
