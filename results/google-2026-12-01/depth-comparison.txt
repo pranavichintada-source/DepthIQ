@@ -1,0 +1,5 @@
+Matched order windows: 2,338
+Retries' advantage at full depth: +0.21 pp
+Retries' advantage at half depth: +12.15 pp
+Change in advantage: +11.93 pp
+95% interval for the change: [+9.88, +14.07] pp
