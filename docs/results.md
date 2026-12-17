@@ -2,6 +2,37 @@
 
 [Back to README](../README.md)
 
+## Matched order sizing experiment
+
+The common grid retained 19,962 of 19,962 scheduled windows. Each of the nine dates receives equal weight. The fixed control uses the same timestamps as the six ratio tests. The original single-stock results below use different eligibility rules.
+
+The completion gap is retries minus splitting. The table reports the half-depth gap minus the full-depth gap in percentage points. The last column counts only dates where GOOG widened and MSFT narrowed.
+
+| Size | GOOG change | MSFT change | Absolute difference | Original pattern |
+|---|---:|---:|---:|---:|
+| 1,000 shares | +13.85 | −10.89 | 24.74 | 9/9 |
+| 25% | +0.20 | +1.11 | 0.91 | 0/9 |
+| 50% | +4.15 | +8.76 | 4.61 | 0/9 |
+| 100% | +13.95 | +6.29 | 7.66 | 0/9 |
+| 150% | −20.29 | −18.24 | 2.05 | 0/9 |
+| 200% | −17.74 | −14.73 | 3.01 | 0/9 |
+| 300% | −2.32 | −3.05 | 0.73 | 0/9 |
+
+The mean changes had matching signs at every ratio. The final column does not establish daily agreement in both directions. With orders at 300% of arrival depth and half the shares usable, retries averaged just 0.39% completion for GOOG and 1.40% for MSFT. A small gap can reflect both policies rarely finishing.
+
+### Cost and completion at 100% of arrival depth
+
+With half the shares usable, retries raised average completion but the cost ranking depended on how the simulator valued remaining shares. Positive cost differences favor splitting. Negative differences favor retries.
+
+| Stock | Retry completion | Split completion | Gap (pp) | Cost at 5 bp | Cost at 20 bp |
+|---|---:|---:|---:|---:|---:|
+| GOOG | 48.91% | 30.62% | +18.30 | +0.094 | −0.584 |
+| MSFT | 50.84% | 35.05% | +15.79 | +0.123 | −0.581 |
+
+Costs are in basis points. Gaps use unrounded rates. The sign change in the depth effect between 100% and 150% does not locate an exact threshold. These exploratory estimates do not establish causality or out-of-sample performance.
+
+[All 28 scenarios](../results/normalized/report.md) · [Daily metrics](../results/normalized/metrics.csv) · [Within-session intervals](../results/normalized/depth_effects.csv)
+
 ## GOOG replay results
 
 ### Completion and market depth
@@ -249,7 +280,7 @@ The audit sampled both stocks on a common 10-second grid at arrival and 50 ms la
 
 Each matched window has equal weight. These counts measure capacity at a single instant. During the remaining 9.95 seconds, the simulator can attempt additional purchases. For example, at full depth MSFT retries completed 28.37% of orders across the replay, even though few snapshots could cover the entire order immediately.
 
-One possible explanation for the smaller MSFT gap at half depth is that both policies rarely finished. To test that explanation, the next experiment will scale order size to the depth visible at arrival. The two-stock comparison alone cannot establish causality.
+One possible explanation for the smaller MSFT gap at half depth is that both policies rarely finished. The matched experiment above scales order size to the depth visible at arrival. The two-stock comparison alone cannot establish causality.
 
 ## Historical controls
 

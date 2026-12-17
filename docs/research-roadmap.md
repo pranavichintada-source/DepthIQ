@@ -8,13 +8,9 @@
 
 The observed variation in execution performance motivates an investigation into whether information available at order arrival can support a systematic execution decision.
 
-### Proposed order sizing experiment
+### Completed sizing experiment
 
-How much of the difference between stocks persists when orders represent the same fraction of displayed depth?
-
-For each arrival, sum the shares displayed across the first ten ask levels. Test buy orders equal to **25%, 50%, 100%, 150%, 200% and 300%** of that quantity. Keep each order size fixed across policies and depth settings so that halving usable depth changes only the shares available to the simulator.
-
-Compare completion, average remaining shares as a fraction of the order, P95 completion time and all-order cost by stock, date and ratio. Use only the arrival snapshot to size orders. The observation at +50 ms is available later and serves only as a diagnostic.
+The [matched replay](results.md#matched-order-sizing-experiment) compared six order sizes relative to displayed depth with a fixed 1,000-share control. All nine dates informed the design. An adaptive decision rule still needs a separate evaluation.
 
 ### Candidate predictive features
 
@@ -65,7 +61,7 @@ Predictive performance remains unmeasured.
 - [ ] Audit sensitivity to liquidity replenishment.
 - [x] Replicate the fixed-policy comparison on nine MSFT sessions.
 - [x] Compare GOOG and MSFT liquidity at matched times.
-- [ ] Test order sizes relative to displayed depth at arrival.
+- [x] Test order sizes relative to displayed depth at arrival.
 - [ ] Develop a completion-constrained execution decision rule.
 - [ ] Evaluate predictive performance on unseen sessions.
 - [ ] Validate simulated fills against matched execution records.

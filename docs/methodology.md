@@ -139,3 +139,11 @@ The 2026 sample covers two stocks on nine shared trading dates. The ten displaye
 The confidence intervals quantify within-session uncertainty. Generalization across future trading dates, instruments and market regimes requires additional evaluation.
 
 Measuring live fill accuracy requires matched execution records.
+
+## Matched replay design
+
+For each stock, sum shares across the ten ask levels visible at arrival. Multiply by 0.25, 0.5, 1, 1.5, 2 or 3 and round to the nearest share, ties up, with a minimum of one share. Fix that quantity before applying either depth setting. Reuse the three scheduled attempts for retries and splitting. The control requests 1,000 shares on those same windows. Fees are zero.
+
+The 10-second UTC grid starts ten seconds after the open and excludes deadlines at the close. Each stock must have a valid book throughout the window and data through its deadline. The snapshot audit’s one-second freshness filter does not apply. The replay summarizes each date first and then averages dates equally, including the early close.
+
+The penalty applies to each order’s unfilled fraction. P95 times cover completed orders only. The daily five-minute block intervals estimate within-stock changes only. There is no direct test of differences between stocks or correction for multiple comparisons.

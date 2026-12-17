@@ -176,3 +176,14 @@ Loading and parsing accounted for most of the elapsed time in this run.
 
 - [Databento — Historical Market Data](https://databento.com/)
 - [LOBSTER — Limit Order Book Data Samples](https://php.lobsterdata.com/info/DataSamples.php)
+
+## Matched order sizing
+
+Place all 18 input CSVs in the repository root using the filenames above. Run from the root with Python 3.10 or newer.
+
+```bash
+python normalized_replay.py
+python figures/plot_normalized.py
+```
+
+The replay uses the standard library and local simulator modules. It caches daily JSON summaries and writes report.md, metrics.csv and depth_effects.csv under results/normalized. Rerunning reuses matching checkpoints. Only the plot requires Matplotlib. It reads the committed report, so the plot can be rebuilt without raw inputs.

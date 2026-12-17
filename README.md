@@ -4,7 +4,19 @@
 
 This Python simulator replays historical Nasdaq order books to compare buying immediately with retries against splitting an order into fixed batches. It measures how often each strategy finishes by a deadline, how long it takes and what it costs when some shares remain unfilled.
 
-## Key findings
+## Does relative order size change the result?
+
+Across **19,962 matched windows on nine dates**, halving usable depth widened the completion lead of retries for GOOG and narrowed it for MSFT on every date with a fixed 1,000-share order. At each of six sizes relative to displayed depth, that specific pattern occurred on **zero of nine dates**.
+
+![Change in the completion lead of retries for a fixed order and six relative sizes](figures/normalized.png)
+
+The bars show how the lead changed when usable depth fell from 100% to 50%. At 150% of arrival depth, the lead shrank for both stocks. Retries still completed more orders on average in all 28 stock, size and depth combinations.
+
+**Cost depended on the penalty.** For orders equal to arrival depth with half the shares usable, splitting cost less on average for both stocks at a 5 bp penalty. Retries cost less at 20 bps.
+
+[Matched replay results](docs/results.md#matched-order-sizing-experiment) · [Full scenario report](results/normalized/report.md)
+
+## Fixed-size benchmarks
 
 For 1,000-share orders, **retries completed more orders on all nine dates for both stocks** at both depth settings. Halving usable depth widened that advantage on every GOOG date and narrowed it on every MSFT date.
 
@@ -48,7 +60,7 @@ python -m unittest -v
 
 ## How the replay works
 
-Each policy has 10 seconds to buy 1,000 shares. The two main policies have the same three opportunities to buy at 0.050, 5.025 and 10.000 seconds after arrival.
+Each policy has 10 seconds to buy the requested quantity. The two main policies have the same three opportunities to buy at 0.050, 5.025 and 10.000 seconds after arrival.
 
 - **Immediate retries** request the full remaining quantity each time.
 - **Fixed splitting** requests roughly a third of the original order at each of the first two attempts, then requests the remainder.
@@ -57,10 +69,8 @@ The simulator buys from the lowest displayed ask upward across ten Nasdaq price 
 
 ## Scope and limitations
 
-The 2026 sample covers GOOG and MSFT on November 23–25, 27 and 30 and December 1–4. November 27 was an early close. The liquidity audit matches 19,653 observation windows across stocks. The execution replay uses each stock’s own valid windows.
+The 2026 sample covers GOOG and MSFT on November 23–25, 27 and 30 and December 1–4. November 27 was an early close. The liquidity audit matches 19,653 observation windows across stocks. The original fixed-size replays use each stock’s own valid windows. The sizing experiment uses a common grid without the audit’s one-second freshness filter.
 
 The simulator cannot observe hidden liquidity or the market’s response to an order. It may undercount replenishment at previously consumed prices. Confidence intervals describe uncertainty within each session. Live fill accuracy remains unmeasured.
 
-## Next experiment
-
-Does the completion gap still behave differently across stocks when order size is held at the same fraction of displayed ask depth? The [proposed experiment](docs/research-roadmap.md#proposed-order-sizing-experiment) uses only depth visible at arrival.
+The six ratios were chosen after inspecting both stocks. The results are exploratory. Testing an adaptive policy on unseen dates remains future work.
