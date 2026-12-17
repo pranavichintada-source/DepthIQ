@@ -4,3 +4,5 @@ __pycache__/
 metadata MSFT*.json
 MSFT*.csv
 microsoft-replay-log.txt
+
+!results/liquidity/*.csv
