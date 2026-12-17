@@ -1,3 +1,5 @@
 __pycache__/
 *.zip
 *.csv
+metadata MSFT*.json
+MSFT*.csv
